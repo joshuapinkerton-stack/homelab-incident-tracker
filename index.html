@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Homelab Incident Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Junior IT Support Dashboard</p>
+          <h1>Homelab Incident Tracker</h1>
+          <p class="header-copy">
+            Track DNS, Linux, server, and networking incidents from first report to postmortem.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme" aria-pressed="true">
+            <span id="themeIcon" aria-hidden="true">D</span>
+            <span id="themeLabel">Dark</span>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="dashboard-grid" aria-label="Incident summary">
+          <article class="metric-card">
+            <span class="metric-label">Open incidents</span>
+            <strong id="openMetric">0</strong>
+            <span class="metric-help">Need owner attention</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Resolved incidents</span>
+            <strong id="resolvedMetric">0</strong>
+            <span class="metric-help">Closed with notes</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">High severity</span>
+            <strong id="highMetric">0</strong>
+            <span class="metric-help">High or critical impact</span>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Most affected system</span>
+            <strong id="systemMetric">None</strong>
+            <span class="metric-help">Based on current incident set</span>
+          </article>
+        </section>
+
+        <section class="workspace-grid">
+          <section class="panel incident-panel" aria-labelledby="incidentListTitle">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Queue</p>
+                <h2 id="incidentListTitle">Incidents</h2>
+              </div>
+              <button class="primary-action" id="newIncidentButton" type="button">New Incident</button>
+            </div>
+
+            <div class="filters" aria-label="Incident filters">
+              <label for="searchInput">
+                <span>Search</span>
+                <input id="searchInput" type="search" placeholder="Search titles, tags, summaries, root causes..." />
+              </label>
+              <label for="severityFilter">
+                <span>Severity</span>
+                <select id="severityFilter">
+                  <option value="">All severities</option>
+                </select>
+              </label>
+              <label for="statusFilter">
+                <span>Status</span>
+                <select id="statusFilter">
+                  <option value="">All statuses</option>
+                </select>
+              </label>
+              <label for="categoryFilter">
+                <span>Category</span>
+                <select id="categoryFilter">
+                  <option value="">All categories</option>
+                </select>
+              </label>
+              <label for="systemFilter">
+                <span>System</span>
+                <select id="systemFilter">
+                  <option value="">All systems</option>
+                </select>
+              </label>
+              <button class="ghost-action" id="clearFiltersButton" type="button">Clear</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Incident</th>
+                    <th scope="col">System</th>
+                    <th scope="col">Severity</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Updated</th>
+                  </tr>
+                </thead>
+                <tbody id="incidentRows"></tbody>
+              </table>
+              <div class="empty-state" id="emptyState" hidden>
+                <strong>No incidents found</strong>
+                <p>Try clearing filters or create a new incident with the button above.</p>
+              </div>
+            </div>
+          </section>
+
+          <aside class="panel form-panel" aria-labelledby="formTitle">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Intake</p>
+                <h2 id="formTitle">Create Incident</h2>
+              </div>
+            </div>
+            <form id="incidentForm" novalidate aria-describedby="formMessage">
+              <label for="titleInput">
+                <span>Title *</span>
+                <input id="titleInput" name="title" required placeholder="Example: DNS lookups timing out" />
+              </label>
+              <label for="systemInput">
+                <span>Affected system *</span>
+                <input id="systemInput" name="affectedSystem" required placeholder="Example: Pi-hole DNS" />
+              </label>
+              <div class="form-row">
+                <label for="categoryInput">
+                  <span>Category *</span>
+                  <select id="categoryInput" name="category" required>
+                    <option value="">Choose category</option>
+                    <option>DNS</option>
+                    <option>Linux</option>
+                    <option>Networking</option>
+                    <option>Game Server</option>
+                    <option>Containers</option>
+                    <option>Web Proxy</option>
+                  </select>
+                </label>
+                <label for="severityInput">
+                  <span>Severity *</span>
+                  <select id="severityInput" name="severity" required>
+                    <option value="">Choose severity</option>
+                    <option>Low</option>
+                    <option>Medium</option>
+                    <option>High</option>
+                    <option>Critical</option>
+                  </select>
+                </label>
+              </div>
+              <label for="summaryInput">
+                <span>Summary *</span>
+                <textarea id="summaryInput" name="summary" required placeholder="What happened, who was affected, and what changed recently?"></textarea>
+              </label>
+              <label for="tagsInput">
+                <span>Tags</span>
+                <input id="tagsInput" name="tags" placeholder="dns, dhcp, ubuntu" />
+              </label>
+              <p class="form-message" id="formMessage" role="alert" aria-live="polite"></p>
+              <button class="primary-action full-width" type="submit">Log Incident</button>
+            </form>
+          </aside>
+        </section>
+
+        <section class="about-section" aria-labelledby="aboutTitle">
+          <div>
+            <p class="eyebrow">About</p>
+            <h2 id="aboutTitle">Built for hands-on troubleshooting practice</h2>
+          </div>
+          <p>
+            Homelab Incident Tracker is a lightweight portfolio project for junior IT support,
+            cloud, and networking workflows. It models the habit of capturing symptoms, impact,
+            resolution notes, and postmortem details for the kinds of issues that show up in
+            home labs and small server environments.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="incidentDialog" aria-labelledby="dialogTitle" aria-describedby="dialogSummary">
+      <form method="dialog" class="dialog-card">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow" id="dialogCategory">Incident</p>
+            <h2 id="dialogTitle">Incident details</h2>
+          </div>
+          <button class="icon-button" value="close" aria-label="Close incident details">x</button>
+        </div>
+
+        <div id="dialogMeta" class="dialog-meta"></div>
+        <p id="dialogSummary" class="dialog-summary"></p>
+
+        <div class="dialog-grid">
+          <label for="detailStatusInput">
+            <span>Status</span>
+            <select id="detailStatusInput">
+              <option>Open</option>
+              <option>Monitoring</option>
+              <option>Resolved</option>
+            </select>
+          </label>
+        </div>
+
+        <section class="postmortem" aria-labelledby="postmortemTitle">
+          <h3 id="postmortemTitle">Postmortem</h3>
+          <label for="detailRootCauseInput">
+            <span>Root cause</span>
+            <textarea id="detailRootCauseInput" placeholder="What caused the incident?"></textarea>
+          </label>
+          <label for="detailFixInput">
+            <span>Fix applied / resolution notes</span>
+            <textarea id="detailFixInput" placeholder="What changed to restore service?"></textarea>
+          </label>
+          <label for="detailPreventionInput">
+            <span>Prevention notes</span>
+            <textarea id="detailPreventionInput" placeholder="What would reduce the chance of this happening again?"></textarea>
+          </label>
+        </section>
+
+        <div id="dialogTags" class="tag-list"></div>
+        <div class="dialog-actions">
+          <button class="ghost-action" value="cancel">Cancel</button>
+          <button class="primary-action" id="saveDetailButton" type="button" value="default">Save Changes</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
